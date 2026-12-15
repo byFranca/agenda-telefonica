@@ -84,9 +84,9 @@ public class ContatoDAO {
 
         List<Contato> contatos = new ArrayList<>();
 
-        try (Connection conexao = Conexao.getConnection()) {
-            PreparedStatement ps = conexao.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery();
+        try (Connection conexao = Conexao.getConnection();
+             PreparedStatement ps = conexao.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery();) {
 
             while (rs.next()) {
                 Endereco endereco = new Endereco(
@@ -110,6 +110,50 @@ public class ContatoDAO {
         }
 
         return contatos;
+    }
+
+    public void editar(Contato contato) throws SQLException {
+
+        try (Connection conexao = Conexao.getConnection()) {
+            conexao.setAutoCommit(false);
+
+            String sql = "UPDATE contatos SET nome = ?, telefone = ? " +
+                    "WHERE id = ?";
+
+            try (PreparedStatement psContato = conexao.prepareStatement(sql);) {
+
+                psContato.setString(1, contato.getNome());
+                psContato.setString(2, contato.getTelefone());
+                psContato.setInt(3, contato.getId());
+                psContato.executeUpdate();
+
+                editarEndereco(conexao, contato);
+
+                conexao.commit();
+            } catch (SQLException e) {
+                conexao.rollback();
+                throw e;
+            }
+        }
+
+    }
+
+    private void editarEndereco(Connection conexao, Contato contato) throws SQLException {
+
+        String sql = "UPDATE enderecos SET logradouro = ?, numero = ?, bairro = ?, cidade =?, estado = ? " +
+                "WHERE contato_id = ?";
+
+        try (PreparedStatement psEndereco = conexao.prepareStatement(sql);) {
+            Endereco endereco = contato.getEndereco();
+            psEndereco.setString(1, endereco.getLogradouro());
+            psEndereco.setString(2, endereco.getNumero());
+            psEndereco.setString(3, endereco.getBairro());
+            psEndereco.setString(4, endereco.getCidade());
+            psEndereco.setString(5, endereco.getEstado());
+            psEndereco.setInt(6, contato.getId());
+            psEndereco.executeUpdate();
+        }
+
     }
 }
 
