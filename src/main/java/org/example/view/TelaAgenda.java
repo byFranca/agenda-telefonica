@@ -147,6 +147,7 @@ public class TelaAgenda {
         if (opc == JOptionPane.YES_OPTION) {
             try {
                 dao.apagar(contato.getId());
+                renderizarTabela();
             } catch (SQLException e) {
                 JOptionPane.showMessageDialog(null, "Erro ao apagar: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             }
