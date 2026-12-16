@@ -26,5 +26,35 @@ public class TelaAgenda {
     DefaultTableModel modelo;
     JTable tabela;
 
+    public TelaAgenda(){
+        iniciarinterface();
+    }
 
+    public void iniciarinterface(){
+        frame.setTitle("Agenda Telefonica");
+        frame.setSize(400, 600);
+        frame.setLocationRelativeTo(null);
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setLayout(new BorderLayout(5, 5));
+
+        JPanel painelSuperior = new JPanel(new BorderLayout());
+        painelSuperior.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        painelSuperior.setBackground(branco);
+        JLabel titulo = new JLabel("AGENDA TELEFÔNICA", SwingConstants.CENTER);
+        titulo.setFont(new Font("Arial", Font.BOLD, 24));
+
+        painelSuperior.add(titulo, BorderLayout.CENTER);
+        frame.add(painelSuperior, BorderLayout.NORTH);
+
+        String[] colunas = {"Nome", "Numero", "Endereço"};
+        modelo = new DefaultTableModel(colunas , 0);
+        tabela = new JTable(modelo);
+        tabela.setRowHeight(30);
+        tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        JScrollPane painelTabela = new JScrollPane(tabela);
+        frame.add(painelTabela, BorderLayout.CENTER);
+
+        frame.setVisible(true);
+    }
 }
